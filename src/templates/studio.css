@@ -1,0 +1,142 @@
+@media screen{
+:root{--ink:#191916;--blue:#2345dc;--paper:#fffdf6;--yellow:#ffda38;--line:#d6d3c7}
+body{background:#f4f1e7;color:var(--ink);font:16px/1.45 "Segoe UI",sans-serif}
+header{background:transparent;color:inherit;border-bottom:2px solid var(--ink)}
+nav,main{max-width:1220px;padding:0 40px;margin:auto}
+nav{height:82px;gap:8px}
+nav strong{font:italic 44px/1 "Arial Black";letter-spacing:-4px;transform:rotate(-5deg);margin-right:48px}
+nav em{color:var(--blue);font:normal 37px/1 Arial;vertical-align:top;margin-left:5px}
+nav a{font-weight:650;border-radius:30px;padding:9px 20px}
+nav a:hover{background:#dfded5}
+nav a[aria-current]{background:var(--ink);color:var(--paper)}
+.stamp{margin-left:auto;font:bold 13px Consolas;letter-spacing:1.5px;display:flex;align-items:center;gap:14px}
+.stamp:before,.poster:after,.banner:after{content:"";display:block;background:repeating-conic-gradient(currentColor 0 25%,transparent 0 50%) 0 0/20px 20px;width:70px;height:20px}
+main{padding-top:36px;padding-bottom:50px}
+.workspace{display:grid;grid-template-columns: minmax(355px, .87fr) minmax(0,1.3fr);gap:clamp(22px,3vw,46px);align-items:start}
+aside,section,dialog{background:var(--paper);border:2px solid var(--ink);border-radius:18px;box-shadow:4px 5px 0 var(--ink)}
+aside,.banner{overflow:hidden}
+.poster,.banner{position:relative;background:var(--blue);color:#fff8df;isolation:isolate}
+.poster{height:clamp(192px,18vw,246px);display:flex;align-items:center;padding:0 0 20px 6%}
+h1{font:normal clamp(48px,5.45vw,73px)/.95 Impact,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:.01em;margin:0;transform:rotate(-4deg);position:relative;z-index:1}
+.slice{position:absolute;width:55%;right:-2%;bottom:22px;transform:rotate(-7deg);max-height:92%}
+.poster:after,.banner:after{position:absolute;bottom:0;left:0;width:100%;height:20px;color:#fff8df}
+form{padding:26px;margin:0;border:0;background:transparent}
+aside form{display:grid;grid-template-columns:minmax(0,1fr);gap:21px}
+label,label:first-child{min-width:0;font-size:15px;font-weight:650}
+input,select,button{border-radius:9px;color:var(--ink);padding:10px 14px;height:50px;font:600 16px "Segoe UI",sans-serif}
+input,select{background:#fffefa;border:1.5px solid #98978d}
+button{background:var(--yellow);border:1.7px solid var(--ink);transition:background .16s,transform .16s}
+button:hover{background:#ffe575;transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #5372ff;outline-offset:3px}
+.step{display:flex;border:1.5px solid #98978d;border-radius:9px;background:#fffefa;align-items:center;margin-top:7px;padding:4px}
+.step input,.step button{margin:0;border:none;text-align:center;height:40px;padding:0;background:transparent;font:700 23px Arial}
+.step input{appearance:textfield;min-width:0}
+.step input::-webkit-inner-spin-button{appearance:none}
+.step button{background:#eeede5;width:46px;flex-shrink:0;border-radius:6px}
+.step button:hover{background:var(--yellow)}
+.submit{display:flex;align-items:center;justify-content:space-between;font-size:19px;font-weight:750;height:56px;padding:0 20px;box-shadow:2px 3px var(--ink)}
+.submit span{font-size:27px}
+section{padding:28px 32px;margin:0 0 28px}
+.ticket{position:relative;border:1px solid #d5d0bf;border-radius:4px;box-shadow:0 5px 14px #2c220c0b;padding:24px 32px}
+.ticket:after{content:"";position:absolute;top:100%;left:0;right:0;height:10px;background:linear-gradient(135deg,var(--paper) 50%,transparent 51%) 0 0/18px 10px,linear-gradient(225deg,var(--paper) 50%,transparent 51%) 0 0/18px 10px}
+.serial small,.code{font:600 14px Consolas;letter-spacing:1px;color:#56554e}
+.serial button{border:0;background:none;color:var(--blue);display:flex;gap:7px;align-items:center;padding:0;height:32px;font-size:15px}
+h2{font:800 clamp(23px,2.4vw,34px)/1.15 "Segoe UI",sans-serif;letter-spacing:-.04em;overflow-wrap:anywhere}
+.ticket h2{margin-top:8px}
+.specs{display:flex;justify-content:flex-start;gap:8px;margin:14px 0 21px}
+.specs span,.tag{background:#eeece3;border-radius:5px;padding:5px 9px;font-size:14px}
+details{border-top:2px dashed #c5c0ae;margin-top:10px}
+summary{list-style:none;padding:15px 0;font-weight:700;font-size:18px}
+summary:after{content:"+";float:right;font:bold 23px Arial}
+details[open] summary:after{content:"−"}
+summary b{font:600 14px Consolas;background:var(--yellow);padding:2px 6px;border-radius:5px;margin-left:4px}
+th{background:transparent;color:#626157;font:600 13px Consolas;letter-spacing:.09em;text-transform:uppercase;border-bottom:1px solid #99968b;padding:6px 0}
+td{padding:9px 0;border-bottom:1px solid #e4e0d4;font-weight:500}
+td:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:#fff6c8}
+.child{color:#5d5a50}
+.food{width:24px;height:24px;vertical-align:middle;margin-right:12px}
+.banner{height:168px;display:flex;align-items:center;padding:0 4% 19px;margin-bottom:26px;border-radius:16px;border:2px solid var(--ink)}
+.banner h1{transform:rotate(-2deg)}
+.banner .slice{width:235px;right:6%;bottom:8px}
+.actions{justify-content:flex-start;margin:20px 0}
+.secondary,td button{background:transparent;color:var(--blue);border:1px solid var(--blue);height:auto;padding:9px 14px}
+.secondary:hover,td button:hover{background:var(--blue);color:white}
+td button{font-size:14px;border:none}
+.list td{padding:10px 12px 10px 0}
+.code{display:inline-block;width:114px;font-size:12px}
+.tag{background:#e7ebff;color:#1836ae;font-weight:600;display:inline-block}
+dialog{padding:0;max-height:92dvh}
+dialog form{background:var(--paper);padding:32px}
+dialog h2{background:var(--blue);color:white;padding:22px 32px;margin:-32px -32px 22px;letter-spacing:-.02em}
+dialog::backdrop{background:#11132d85;backdrop-filter:blur(4px)}
+dialog .actions{margin-bottom:0}
+.danger{margin-left:auto;color:#ae2914;background:none}
+.danger:hover{background:#ae2914;color:white}
+[role=alert]:not(:empty){padding:15px;background:#ffded0;border-left:4px solid #be4022;color:#77200e}
+@media(max-width:980px){
+nav,main{padding-inline:22px}.workspace{grid-template-columns:340px minmax(0,1fr)}
+.ticket{padding:20px}.stamp{display:none}.poster h1{font-size:48px}
+.code{display:block}.list td{font-size:14px}
+}
+@media(max-width:790px){
+.workspace{grid-template-columns:minmax(0,1fr)}
+main{padding-top:20px}nav{height:68px}nav strong{margin-right:auto;font-size:34px}
+.poster{height:154px}.slice{width:185px;right:4%}
+aside form{gap:14px;padding:18px}.banner{height:130px}.banner h1{font-size:42px}
+}
+@media(max-width:640px){
+nav,main{padding-inline:14px}nav{gap:3px}nav a{font-size:13px;padding:8px 10px}nav strong{font-size:29px}nav em{font-size:23px}
+section,.ticket{padding:16px}.serial{display:flex}.serial button,td button{width:auto}.serial small{font-size:12px}
+.banner .slice{width:35%;right:0}.banner h1{font-size:clamp(26px,8.5vw,41px)}
+.list td{padding:4px 0}.code{display:inline-block}.fields,.predicate{gap:6px}.actions{display:flex}
+.food{width:20px;margin-right:6px}td{font-size:14px}td:last-child{width:34%}
+.list td:last-child{width:auto}dialog form{padding:20px}dialog h2{margin:-20px -20px 18px;padding:18px}
+.poster .slice{width:50%;right:0}.poster h1{font-size:clamp(37px,12vw,50px)}
+}
+}
+@media print{.food,.poster,.serial button,.banner{display:none}}
+@media screen{
+.poster{container-type:inline-size}
+.poster h1{font-size:min(13.45cqw,68px)}
+.poster .slice{width:min(51%,240px);max-height:82%;right:0;bottom:12%}
+.banner .slice{max-height:85%;bottom:10%}
+.ticket h2{line-height:1.22}
+.actions .secondary{min-height:44px}
+.list tr:has(.code) td:nth-child(2){font-weight:650}
+.list th:last-child{padding-right:14px}
+section>p{color:#55544d}
+dialog .fields label{min-width:min(165px,100%);flex:1}
+dialog .predicate button{min-width:45px;padding:8px}
+dialog input,dialog select{min-width:0}
+dialog .predicate select{min-width:110px}
+dialog .predicate input{min-width:85px}
+@media(max-width:790px){.poster h1{font-size:min(13cqw,53px)}.poster .slice{width:min(49%,192px);bottom:14%;right:3%}}
+@media(max-width:640px){.list tr{position:relative}.list td:last-child{padding:0}.list td button{padding:6px 0}.list td button:hover{background:transparent;color:var(--blue)}.list td:first-child{font-size:16px}.actions{gap:9px}dialog .fields label{flex:1 1 100%}}
+}
+.recalculate{display:none}
+[aria-invalid=true],input:user-invalid,select:user-invalid{border-color:#b82911;outline:2px solid #b82911;background:#fff0eb}
+@media screen{
+footer{display:flex;justify-content:space-between;margin:auto;max-width:1140px;padding:20px 4%;border-top:1px dashed #aaa694;font:14px Consolas;color:#56554e}
+#notice:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:13px 20px;box-shadow:3px 4px var(--blue);border-radius:8px;z-index:5;max-width:94vw;width:max-content}
+#notice:not(:empty):before{content:"✓";color:var(--yellow);margin-right:12px}
+.ticket.stale .recalculate{display:block;background:#ffed9c;padding:12px 15px;margin-bottom:12px;font-weight:600}
+.ticket.stale .serial button{color:#777;cursor:default}
+.ticket.stale details{opacity:.55}
+.ticket td:last-child{white-space:nowrap;width:auto;padding-left:9px}
+.ticket td:first-child{overflow-wrap:anywhere}
+.food{transform:rotate(-5deg)}
+tbody tr:hover .food{transform:rotate(6deg) scale(1.13)}
+@media(prefers-reduced-motion:no-preference){.food{transition:transform .2s}.poster:hover .slice{transform:rotate(-3deg) translateY(-2px)}.slice{transition:transform .25s}}
+@media(max-width:640px){.ticket table{table-layout:auto}.ticket td:last-child{width:1%;font-size:13px}.ticket th:last-child{white-space:nowrap}.serial{gap:4px}}
+}
+@media print{footer,#notice{display:none}.ticket.stale{display:none}.workspace:has(.stale):after{content:"Перед печатью пересчитайте партию."}}
+
+form[aria-busy] :disabled{cursor:progress;opacity:.72}
+
+.scope{display:flex;align-items:center;justify-content:flex-start;gap:14px;flex-wrap:wrap;background:#f3f1e7;border-radius:10px;padding:12px 16px;margin:16px 0}
+.scope select{margin:0;width:min(100%,360px);min-width:0;height:44px}
+.scope strong{font:700 15px Consolas}
+.scope a{margin-left:auto;color:#1836ae;font-weight:650}
+@media(max-width:640px){.scope select{width:100%}.list tr[hidden]{display:none}}

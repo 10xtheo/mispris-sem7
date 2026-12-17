@@ -1,11 +1,10 @@
 """Демо-данные «Сервис доставки готовой еды» для показа заданий №4–6.
 
-ВНИМАНИЕ: полностью очищает БД из DATABASE_URL (.env) и заполняет заново.
-
-Запуск:
-    python data/seed.py
+Для явного сброса отдельной демонстрационной базы:
+    python -m data.seed --reset-demo
 """
 
+import argparse
 import os
 import sys
 import time
@@ -261,7 +260,13 @@ def seed(session: Session) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Сброс отдельной демонстрационной базы")
+    parser.add_argument("--reset-demo", action="store_true", help="Очистить демонстрационную базу")
+    args = parser.parse_args()
     with SessionLocal() as session:
+        target = session.get_bind().url.database or ""
+        if not args.reset_demo or not target.startswith("mispris_course_demo"):
+            parser.error("Сброс разрешён только с --reset-demo для базы mispris_course_demo*.")
         seed(session)
         session.commit()
     print("✓ Демо-данные «Сервис доставки готовой еды» загружены")

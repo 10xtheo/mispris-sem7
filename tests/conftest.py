@@ -7,6 +7,7 @@
 """
 
 import os
+import re
 from pathlib import Path
 from typing import Generator
 
@@ -21,8 +22,10 @@ TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or _env.get("TEST_DATABA
 )
 # Приложение и Alembic должны смотреть в тестовую БД — задаём до импорта src.*
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+os.environ["HTTP_ALLOWED_HOSTS"] = '["testserver", "localhost", "127.0.0.1"]'
 
 import psycopg2  # noqa: E402
+from psycopg2 import sql  # noqa: E402
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -34,14 +37,19 @@ from src.main import app  # noqa: E402
 
 def recreate_database(url: str) -> None:
     u = make_url(url)
+    if not u.database or not re.fullmatch(r"[a-z0-9_]+_test(?:_[a-z0-9_]+)?", u.database):
+        raise ValueError("TEST_DATABASE_URL должен указывать на отдельную БД с именем *_test или *_test_суффикс")
     conn = psycopg2.connect(
         host=u.host, port=u.port or 5432, user=u.username, password=u.password, dbname="postgres"
     )
     conn.autocommit = True
-    with conn.cursor() as cur:
-        cur.execute(f'DROP DATABASE IF EXISTS "{u.database}" WITH (FORCE)')
-        cur.execute(f'CREATE DATABASE "{u.database}"')
-    conn.close()
+    try:
+        with conn.cursor() as cur:
+            target = sql.Identifier(u.database)
+            cur.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(target))
+            cur.execute(sql.SQL("CREATE DATABASE {}").format(target))
+    finally:
+        conn.close()
 
 
 def alembic_config(url: str) -> Config:

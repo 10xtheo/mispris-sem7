@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     APP_TITLE: str = "МиСПрИС: изделия, технологии, конфигурации и заказы"
     APP_VERSION: str = "4.0.0"
     SQL_ECHO: bool = False
+    HTTP_ALLOWED_HOSTS: list[str] = ["127.0.0.1", "localhost"]
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block style %}
+.order-mix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.order-mix h2{margin-bottom:14px}
+.order-mix form{display:block;padding:0}
+.order-mix .order-list{display:grid;gap:12px;margin:18px 0}
+.order-mix .line{display:grid;grid-template-columns:minmax(0,1fr) 8rem;align-items:center;gap:10px}
+.order-mix .line span,.order-mix .line small{display:block;overflow-wrap:anywhere}
+.order-mix .line input{margin:0;width:100%}
+.order-mix .option{display:inline-flex;align-items:center;gap:8px;margin:0 12px 8px 0}
+.order-mix fieldset{margin:0 0 15px;padding:12px;border:1px solid #d6d3c7;border-radius:8px}
+.order-mix legend{padding:0 5px;font-weight:650}
+.order-mix .submit{gap:12px}
+.order-mix .option input,.order-mix td input{width:18px;height:18px;margin:0;accent-color:#2345dc}
+.order-mix td label{display:flex;align-items:center;gap:9px}
+.order-mix .total{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.order-mix tr:has(input:checked) td{color:#606055;text-decoration:line-through;background:#f1f3eb}
+.order-mix .prep-status{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px}
+.order-mix .prep-status button{background:none;border:0;color:#2345dc;padding:4px;height:auto;width:auto}
+.order-mix .issue{margin:0;grid-column:1/-1;color:#ac231a}
+.order-mix .placeholder{border-style:dashed;box-shadow:none}
+.order-mix [hidden]{display:none}
+@media(max-width:750px){.order-mix{grid-template-columns:1fr}.order-mix .line{grid-template-columns:minmax(0,1fr) 6.25rem}}
+@media print{.order-mix{display:block}.order-entry,.order-mix button,.order-mix td input,#changed,.order-mix .prep-status{display:none!important}.order-mix .ticket{box-shadow:none}.order-mix .outdated{display:none!important}.order-mix tr:has(input:checked) td{text-decoration:none;color:black;background:white}}
+{% endblock %}
+{% block content %}
+<div class="intro"><h1>Несколько пицц в заказе</h1>
+<p>Введите количество каждого вида и получите один общий список продуктов и упаковки.</p></div>
+<div class="order-mix">
+<section class="order-entry">
+<h2>Что готовим?</h2>
+<form action="/order">
+{% if message %}<p role="alert">{{message}}</p>{% endif %}
+<div class="order-list">
+{% for key,item in menu.items() %}
+<label class="line"><span>{{item.name}}<small>{{labels[item.id]}}</small></span>
+<input type="number" name="{{key}}" value="{{quantities.get(key,'')}}" placeholder="0" min="0" max="99999" step="1" {% if key in errors %}aria-invalid="true" aria-describedby="error-{{key}}"{% endif %}>
+{% if key in errors %}<small id="error-{{key}}" class="issue">{{errors[key]}}</small>{% endif %}</label>
+{% else %}<p>Сначала добавьте блюдо в <a href="/recipes">рецептах</a>.</p>{% endfor %}
+</div>
+<fieldset><legend>Как готовим?</legend>
+<label class="option"><input type="radio" name="mode" value="ready" {% if mode=='ready' %}checked{% endif %}>Тесто и соус готовы</label>
+<label class="option"><input type="radio" name="mode" value="raw" {% if mode=='raw' %}checked{% endif %}>Готовим с нуля</label>
+</fieldset>
+<button class="submit" {% if not menu %}disabled{% endif %}>Рассчитать заказ <span aria-hidden="true">→</span></button>
+</form>
+</section>
+{% if rows is not none %}
+<section class="ticket" id="order-ticket">
+<div class="serial"><small>СПИСОК ДЛЯ КУХНИ</small><button type="button" id="print-order">Печать</button></div>
+<h2>Подготовьте на весь заказ</h2>
+<p>{{ 'Тесто и соус готовы' if mode=='ready' else 'Готовим с нуля' }}</p>
+<ul>{% for item,qty in selected %}<li>{{item.name}} · {{qty}} шт.</li>{% endfor %}</ul>
+<p id="changed" role="status" hidden>Заказ изменился. Пересчитайте его, чтобы получить актуальный список.</p>
+<div id="order-totals">
+<table><thead><tr><th>Что подготовить</th><th>Всего</th></tr></thead><tbody>
+{% for line in rows %}<tr><td><label><input type="checkbox" data-product="{{line.component_item_id}}" data-quantity="{{line.total_quantity}}" data-unit="{{line.base_unit_symbol or ''}}">{{line.component_name}}</label></td><td class="total">{{line.total_quantity|amount(line.base_unit_symbol)}}</td></tr>{% endfor %}
+</tbody></table>
+<div class="prep-status"><span role="status" id="prep-count"></span><button type="button" id="reset-prep" hidden>Снять отметки</button></div>
+</div>
+</section>
+<script>
+const form = document.querySelector(".order-entry form");
+const initial = new URLSearchParams(new FormData(form)).toString();
+const totals = document.querySelector("#order-totals");
+const printOrder = document.querySelector("#print-order");
+const marks = [...totals.querySelectorAll("input[type=checkbox]")];
+const prepCount = document.querySelector("#prep-count");
+const resetPrep = document.querySelector("#reset-prep");
+const signature = JSON.stringify([initial, marks.map(mark => Object.values(mark.dataset))]);
+try {
+    const saved = JSON.parse(sessionStorage.getItem("mixed-order:prep"));
+    if (performance.getEntriesByType("navigation")[0]?.type === "reload" && saved?.signature === signature) {
+        marks.forEach((mark, index) => mark.checked = saved.checked.includes(index));
+    }
+} catch { /* The checklist is usable even if browser storage is unavailable. */ }
+function updatePrep() {
+    const checked = marks.flatMap((mark, index) => mark.checked ? [index] : []);
+    prepCount.textContent = checked.length === marks.length ? "Всё подготовлено" : `Готово ${checked.length} из ${marks.length}`;
+    resetPrep.hidden = checked.length === 0;
+    try {
+        sessionStorage.setItem("mixed-order:prep", JSON.stringify({signature, checked}));
+    } catch { /* Keep the current marks in the page. */ }
+}
+function updateOrder() {
+    const changed = !form.matches(":valid") || initial !== new URLSearchParams(new FormData(form)).toString();
+    totals.hidden = changed;
+    printOrder.disabled = changed;
+    document.querySelector("#order-ticket").classList.toggle("outdated", changed);
+    document.querySelector("#changed").hidden = !changed;
+}
+form.addEventListener("input", updateOrder);
+window.addEventListener("pageshow", updateOrder);
+printOrder.onclick = () => window.print();
+totals.addEventListener("change", updatePrep);
+resetPrep.onclick = () => {
+    marks.forEach(mark => mark.checked = false);
+    updatePrep();
+};
+updatePrep();
+</script>
+{% else %}
+<section class="placeholder"><h2>Список продуктов</h2><p>Здесь появятся общие количества. Например, сыр для всех пицц будет в одной строке, а коробки разных размеров — в отдельных.</p></section>
+{% endif %}
+</div>
+{% endblock %}

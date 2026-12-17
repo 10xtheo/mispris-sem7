@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block style %}
+nav{flex-wrap:wrap}
+.actions,.fields,.predicate{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.actions{margin:16px 0}
+.actions button{height:auto}
+.secondary,td button{background:#e8f1e9;color:#164537;height:auto;padding:8px 12px}
+.secondary:hover,td button:hover{background:#c9ded1}
+.danger{background:white;color:#a52e13;border:1px solid}
+.danger:hover{color:white}
+dialog{border:none;border-radius:20px;padding:0;width:min(760px,96vw);color:inherit}
+dialog::backdrop{background:#102e27aa}
+dialog form{display:block;margin:0;border:none}
+.fields label:first-child{flex:1;min-width:135px}dialog label{display:block;margin:12px 0}
+fieldset{border:1px solid #ccd9d4;border-radius:12px;margin:12px 0;min-width:0}
+.predicate>*{flex:1;min-width:100px}
+.predicate button{flex:0;min-width:40px}
+.predicate{margin:10px 0}
+section{overflow:auto}
+td:nth-child(2){font-variant-numeric:tabular-nums}
+[role=alert]:empty{display:none}
+@media(max-width:640px){.list thead{display:none}.list tr{display:block;border-bottom:1px solid #ddd;padding:12px 0}.list td{display:block;border:none;text-align:left}.list td:first-child{font-weight:bold}}
+{% endblock %}
+{% block content %}
+<div class="banner"><h1>Рецепты</h1>{% include 'slice.svg' %}</div>
+<section>
+<h2>Из чего состоит пицца?</h2>
+<p>Выберите пиццу, чтобы увидеть её состав. Изменения в общей строке затронут все пиццы, где она используется.</p>
+<div class="actions"><button id="variant">Новая пицца</button><button class="secondary" id="add">Добавить ингредиент</button></div>
+{% macro table(rows, archive=false) %}
+<table class="list"><thead><tr><th>Компонент</th><th>Расход</th><th>Для каких пицц</th><th>{{'Действовало до (UTC)' if archive else 'Действие'}}</th></tr></thead>
+<tbody>{% for r in rows %}<tr>
+<td><small class="code">{{items[r.component_item_id].number}}</small>{{items[r.component_item_id].name}}</td>
+<td>{{r.quantity|amount(symbols.get(r.unit_quantity_id))}} на {{'%g'|format(r.for_quantity)}} шт.</td>
+<td><span class="tag">{{names.get(r.configuration_function_id,'Всегда')}}</span></td>
+<td>{% if archive %}{{r.valid_to.strftime('%d.%m.%Y %H:%M')}}{% else %}<button data-line="{{r.id}}">Изменить</button>{% endif %}</td>
+</tr>{% endfor %}</tbody></table>
+{% endmacro %}
+<div class="scope">
+<label for="scope">Показать рецепт</label>
+<select id="scope" onchange="location.assign(this.value ? '/recipes?variant='+this.value : '/recipes')">
+<option value="">Все пиццы</option>
+{% for v in variants %}<option value="{{v.id}}" {% if v == selected %}selected{% endif %}>{{v.name}} · {{v.number}}</option>{% endfor %}
+</select>
+<strong>{{visible|length}} из {{lines|length}}</strong>
+{% if selected %}<a href="/?item={{selected.id}}">На кухню →</a>{% endif %}
+</div>
+{% if filter_error %}<p role="alert">{{filter_error}}</p>{% endif %}
+{{table(visible)}}
+{% if history %}<details><summary>Предыдущие нормы · {{history|length}}</summary>{{table(history,true)}}</details>{% endif %}
+</section>
+<section>
+<h2>Когда добавлять ингредиент?</h2>
+<p>Например, большая коробка нужна только для диаметра 35 см. В группе должны выполняться все условия. Достаточно совпадения одной группы.</p>
+<div class="actions"><button id="newRule">Создать условие</button></div>
+<table class="list"><thead><tr><th>Название</th><th>Выражение</th><th>Действие</th></tr></thead>
+<tbody>{% for f in rules %}<tr><td>{{f.name}}</td><td id="expr{{f.id}}"></td><td><button data-rule="{{f.id}}">Изменить</button></td></tr>{% endfor %}</tbody></table>
+</section>
+<dialog id="lineDialog"><form>
+<h2>Ингредиент или упаковка</h2>
+<label>Компонент<select name="component" required>{% for i in items.values() if i.id != template.id %}<option value="{{i.id}}">{{i.name}} · {{i.number}}</option>{% endfor %}</select></label>
+<div class="fields">
+<label>Расход<input name="quantity" type="number" step="0.000001" min="0.000001" required></label>
+<label>Единица<select name="unit" required></select></label>
+<label>На сколько порций<input name="batch" type="number" value="1" step="0.000001" min="0.000001" required></label>
+</div>
+<label>Включать<select name="condition"><option value="">Всегда</option>{% for f in rules %}<option value="{{f.id}}">{{f.name}}</option>{% endfor %}</select></label>
+<label>Причина изменения<input name="reason" maxlength="500"></label>
+{% macro buttons(remove=true) %}
+<p role="alert"></p>
+<div class="actions"><button>Сохранить</button><button type="button" class="secondary" data-close>Отмена</button>
+{% if remove %}<button type="button" class="danger" data-remove>Удалить</button>{% endif %}</div>
+{% endmacro %}
+{{buttons()}}</form></dialog>
+<dialog id="ruleDialog"><form>
+<h2>Условие включения</h2>
+<p>Изменения затронут все позиции с этим условием.</p>
+<label>Название<input name="title" required maxlength="255"></label>
+<label>Код латиницей, например cheese145<input name="code" pattern="[A-Za-z][A-Za-z0-9_]*" required maxlength="50"></label>
+<div id="groups"></div>
+<button type="button" class="secondary" id="or">Или ещё одна группа</button>
+{{buttons()}}</form></dialog>
+<dialog id="variantDialog"><form>
+<h2>Новая пицца</h2><p>Выберите диаметр, сыр и добавку. Название и артикул заполнятся сами.</p>
+<div class="fields">{% for p in params %}<label>{{p.name}}{% if p.unit %}, {{p.unit}}{% endif %}
+{% if p.choices %}<select name="{{p.code}}">{% for v in p.choices %}<option value="{{v.id}}">{{v.name}}</option>{% endfor %}</select>
+{% elif p.code == "diameter" %}<input name="diameter" type="number" min="30" max="35" step="5" placeholder="30 или 35" required>
+{% else %}<input type="number" list="masses" name="{{p.code}}" min="{{p.min_value}}" max="{{p.max_value}}" step="any" required>{% endif %}
+</label>{% endfor %}</div>
+<datalist id="masses">{% for f in rules %}{% for g in f.conjunctions %}{% for pred in g if pred.parameter_id == cheese_id and pred.operator == 'eq' %}<option value="{{pred.value_number|float}}"></option>{% endfor %}{% endfor %}{% endfor %}</datalist>
+<div class="fields"><label>Название<input name="title" maxlength="500" required></label><label>Артикул<input placeholder="Например, PZ-01" name="number" maxlength="50" required></label></div>
+<button type="button" class="secondary" id="preview">Проверить состав</button>
+<ul id="output"></ul>
+{{buttons(false)}}</form></dialog>
+<script>
+const templateId={{template.id}}, params={{params|tojson}}, measures={{measures|tojson}}, rules={{rules|tojson}};
+const lines=[{% for r in lines %}{{dict(id=r.id,component=r.component_item_id,quantity=r.quantity|string,batch=r.for_quantity|string,unit=r.unit_quantity_id,condition=r.configuration_function_id,order=r.order_number,base=r.is_base)|tojson}},{% endfor %}];
+{% include "recipes.js" %}
+</script>
+{% endblock %}

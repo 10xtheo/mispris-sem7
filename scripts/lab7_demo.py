@@ -14,6 +14,7 @@ def main():
     from psycopg2 import sql
     from alembic import command
     from alembic.config import Config
+    from sqlalchemy import text
     from src.database.database import SessionLocal
     from data.seed import seed
     connection = psycopg2.connect(host="localhost", user="postgres", password="postgres", dbname="postgres")
@@ -27,6 +28,9 @@ def main():
     config.attributes["sqlalchemy.url"] = URL
     command.upgrade(config, "head")
     with SessionLocal() as session:
+        if session.execute(text("SELECT count(*) FROM item")).scalar_one():
+            print(f"Демонстрационная БД {DATABASE} уже заполнена.")
+            return
         seed(session)
         session.commit()
     print(f"Демонстрационная БД {DATABASE} восстановлена")

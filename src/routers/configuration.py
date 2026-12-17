@@ -42,7 +42,11 @@ def check_config_constraints(item_id: int, data: ValuesInput, svc=Depends(servic
 
 @router.post("/items/{item_id}/variants", status_code=201, summary="Создать вариант исполнения", description="CREATE_VARIANT")
 def create_config_variant(item_id: int, data: VariantInput, svc=Depends(service)):
-    return svc.create_variant(item_id, data)
+    from src.routers.configured_bom import get_service
+    variant = svc.create_variant(item_id, data)
+    if svc.template(item_id).number == "PZ-CONF":
+        get_service(svc.repo.session).build(variant["item"].id)
+    return variant
 
 
 @router.get("/items/{item_id}/variant", summary="Показать изделие и значения варианта")

@@ -72,6 +72,7 @@ def seed_configuration(session):
                      if symbol and repo.get(UnitSimple, u.unit_simple_id).cond_symbol_1 == symbol), None)
         return {"operation_id": output.id, "unit_quantity_id": unit.id if unit else None}
 
+    seed_recipes(session, template.id, basil, chili)
     variants = []
     for suffix, diameter, cheese, topping in (("30", 30, 130, basil), ("35", 35, 160, chili)):
         values = dict(diameter=diameter, cheese_g=cheese, topping=topping.id)
@@ -92,3 +93,32 @@ def seed_configuration(session):
     for index, variant in enumerate(variants, 1):
         svc.put_position(order.id, PositionInput(number=index, item_id=variant.id, quantity=2 if index == 1 else 1))
     return {"template_id": template.id, "order_id": order.id, "variant_ids": [item.id for item in variants]}
+
+def seed_recipes(session, template_id, basil, chili):
+    """Нормы двух учебных вариантов из маршрутов PIZZA-CONF."""
+    from src.routers.bom import get_bom_service
+    from src.routers.configured_bom import get_service
+    from src.schemas.configured_bom import FunctionInput, PositionInput
+
+    service = get_service(session)
+    bom = get_bom_service(session)
+
+    def rule(code, name, parameter, **value):
+        pid = session.exec(select(Parameter.id).where(Parameter.code == parameter)).one()
+        return service.write_function(FunctionInput(
+            code=code, name=name, conjunctions=[[dict(parameter_id=pid, **value)]]))["id"]
+
+    def line(name, qty, condition, order):
+        item = session.exec(select(Item).where(Item.name == name)).one()
+        service.write_position(template_id, PositionInput(
+            component_item_id=item.id, quantity=qty, function_id=condition, order_number=order), bom)
+
+    for size, dough, sauce, cheese in [(30, "0.25", "0.08", 130), (35, "0.340278", "0.108889", 160)]:
+        diameter = rule(f"size{size}", f"Диаметр {size} см", "diameter", value_number=size)
+        mass = rule(f"cheese{cheese}", f"Сыр {cheese} г", "cheese_g", value_number=cheese)
+        line("Тесто для пиццы", dough, diameter, 1)
+        line("Соус томатный", sauce, diameter, 2)
+        line("Моцарелла", Decimal(cheese) / 1000, mass, 3)
+        line(f"Коробка для пиццы {size} см", 1, diameter, 5)
+    line("Базилик свежий", "0.005", rule("basil", "Базилик", "topping", enum_value_id=basil.id), 4)
+    line("Халапеньо", "0.03", rule("chili", "Халапеньо", "topping", enum_value_id=chili.id), 4)

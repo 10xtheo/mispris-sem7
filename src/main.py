@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
@@ -35,6 +36,19 @@ app = FastAPI(
 )
 
 
+@app.middleware("http")
+async def require_same_origin_for_writes(request: Request, call_next):
+    origin = request.headers.get("origin")
+    if origin is not None and request.method not in {"GET", "HEAD", "OPTIONS"}:
+        expected = f"{request.url.scheme}://{request.url.netloc}"
+        if origin.lower() != expected.lower():
+            return JSONResponse(status_code=403, content={"detail": "Запись доступна только с адреса приложения."})
+    return await call_next(request)
+
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.HTTP_ALLOWED_HOSTS)
+
+
 @app.exception_handler(DomainError)
 def domain_error_handler(request: Request, exc: DomainError) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
@@ -42,9 +56,9 @@ def domain_error_handler(request: Request, exc: DomainError) -> JSONResponse:
 
 @app.exception_handler(IntegrityError)
 def integrity_error_handler(request: Request, exc: IntegrityError) -> JSONResponse:
-    # Нарушение ограничений БД (уникальность, FK, CHECK) — конфликт с текущими данными
-    message = str(exc.orig).splitlines()[0] if exc.orig is not None else str(exc)
-    return JSONResponse(status_code=409, content={"detail": f"Нарушено ограничение целостности БД: {message}"})
+    return JSONResponse(status_code=409, content={
+        "detail": "Нарушено ограничение целостности БД. Проверьте уникальность и связи записи.",
+    })
 
 
 app.include_router(enums.router, prefix="/api/enums", tags=["Перечисления"])
@@ -95,3 +109,6 @@ def lab7_docs():
     from fastapi.openapi.docs import get_swagger_ui_html
     return get_swagger_ui_html(openapi_url="/openapi-lab7.json", title="МиСПрИС №7 — Swagger",
                                swagger_ui_parameters={"defaultModelsExpandDepth": -1})
+
+from src.routers.kitchen import router as kitchen_router
+app.include_router(kitchen_router)

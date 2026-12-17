@@ -1,0 +1,101 @@
+.print-only{display:none}
+@media screen{
+.order-link{border:1px solid #c4c1b5;border-radius:8px;padding:10px 12px;background:#fffdf6}
+.order-link:hover{border-color:#2345dc;background:#edf0ff}
+}
+@media screen{
+.intro h1{font:800 clamp(30px,4vw,48px)/1.07 "Segoe UI",sans-serif;transform:none;text-transform:none;letter-spacing:-.05em}
+.intro p{margin:10px 0 26px;color:#56554e;font-size:17px}
+.poster{height:145px}
+.poster h2{font:normal clamp(38px,4vw,56px)/1 Impact,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:0;transform:rotate(-4deg)}
+.poster .slice{width:42%;max-height:88%;bottom:12%;right:2%}
+aside form{gap:18px;padding:22px}
+fieldset.choices{border:0;min-width:0;margin:0;padding:0}
+.choices legend,#order label[for]{font-size:17px;font-weight:700;padding:0}
+.menu{display:grid;gap:7px;max-height:235px;overflow:auto;margin-top:8px}
+.choice{cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #c4c1b5;border-radius:10px;overflow-wrap:anywhere;font-size:16px}
+.choice:has(:checked){background:#edf0ff;box-shadow:inset 0 0 0 1px var(--blue);border-color:var(--blue);color:#1632b3}
+.choice input,.checklist input{margin:0;width:20px;height:20px;flex-shrink:0;accent-color:var(--blue);cursor:pointer}
+.presets,.modes{display:flex;gap:6px;margin-top:9px}
+.presets button,.modes button{height:auto;min-height:40px;padding:7px 3px;border:1px solid #cbc8bd;background:var(--paper);font-size:15px;flex:1}
+.presets button[aria-pressed=true],.presets button:hover{background:#ffdf5b;border-color:#1b1916}
+.step button:disabled{opacity:.35}
+.custom{display:block;color:#193cb9;font-weight:650;text-align:center;padding:5px;font-size:15px}
+#status{margin:0;font-size:14px;color:#8a330b}
+#status:empty{display:none}
+#result{min-width:0;scroll-margin-top:12px}
+#result:focus{outline:none}
+#result.waiting .ticket{visibility:hidden}
+#result.waiting{background:repeating-linear-gradient(0deg,#e9e6da 0 1px,transparent 1px 48px)}
+.ticket .serial{display:flex}
+.ticket h2{font-size:clamp(24px,2.4vw,32px)}
+.ticket .per{margin:6px 0 18px;font-size:15px;color:#57564d}
+.ticket .modes{display:flex;gap:4px;padding:4px;background:#eeece3;border-radius:12px}
+.modes button{background:transparent;border:0}
+.modes button[aria-pressed=true]{background:var(--blue);color:white}
+.modes button:hover:not([aria-pressed=true]){background:white}
+.ticket .checklist:not([hidden]){display:block}
+.checklist p,.ticket details p{font-size:15px;line-height:1.35;margin:14px 0;color:#504e47}
+.checklist label{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:16px;font-weight:550;min-height:29px;overflow-wrap:anywhere}
+.checklist .food{margin:0;flex-shrink:0}
+.checklist tr:has(:checked) td{color:#666;text-decoration:line-through;background:#f1f3eb}
+.ticket .progress{display:flex;margin:14px 0;gap:6px;min-height:28px;flex-wrap:wrap;font-size:14px;color:#555449}
+.progress button{background:none;color:var(--blue);border:0;font-size:14px;padding:2px;height:auto;width:auto}
+.ticket summary{font-size:16px}
+.ticket .custom{text-align:left;padding-left:0}
+#order .submit{height:48px;font-size:17px}
+@media(min-width:791px){ #order .submit{display:none}#order:has(#status:not(:empty)) .submit{display:flex}}
+@media(max-width:980px){.poster h2{font-size:38px}.ticket th{letter-spacing:0}}
+@media(max-width:790px){.intro p{font-size:15px;margin-bottom:16px}.poster{height:104px}.poster .slice{width:120px;bottom:15%}aside form{padding:16px;gap:12px}.menu{max-height:170px}.choice{padding:9px}.ticket .serial{align-items:center}.ticket .progress{font-size:13px}.checklist label{font-size:14px;gap:6px}.ticket th{font-size:12px}.modes button{font-size:14px}}
+@media(max-width:440px){.checklist .food{display:none}.poster h2{font-size:32px}.banner h1{font-size:40px}.ticket summary{font-size:14px}.ticket td{font-size:13px}.ticket .serial small{font-size:12px}.ticket td:last-child{padding-left:4px}.ticket .serial button{width:auto}}
+}
+@page{size:A4;margin:13mm}
+@media print{
+.intro,aside,.serial button,.modes,.progress,.checklist input,.checklist p,details p,.checklist#ready,.custom,.waiting,header{display:none!important}
+#raw,.print-only{display:block!important}
+body{background:white;font:10pt/1.2 Arial;color:black}
+main{padding:0}
+h2{font-size:17pt;margin:6pt 0}
+#raw:before{content:"Продукты и упаковка на весь заказ";font-weight:bold}
+th,td{font-size:10pt;padding:3pt 5pt}
+summary{font-size:0;padding:6pt 0;list-style:none}
+summary:after{content:"Состав по этапам приготовления";font-size:11pt}
+.child{font-size:10pt}
+details{break-inside:avoid}
+}
+
+@media screen{
+.ticket .checklist[hidden],.ticket button[hidden]{display:none!important}
+.poster h2{font-size:min(11.5cqw,50px)}
+.ticket .precision{display:flex;align-items:center;gap:7px;color:#56554e;font-size:14px;cursor:pointer}
+.precision input{width:17px;height:17px;margin:0;accent-color:var(--blue)}
+.ticket .rounded{display:none}
+.ticket:has(.precision input:not(:checked)) .rounded{display:inline}
+.ticket:has(.precision input:not(:checked)) .rounded+.exact{display:none}
+.ticket:has(.precision input:checked) .precision span{display:none}
+.ticket td:last-child{font-variant-numeric:tabular-nums}
+@media(max-width:790px){.poster h2{font-size:clamp(29px,9vw,42px)}}
+}
+@media print{.precision,.rounded{display:none!important}}
+
+@media screen{
+.ticket .precision{margin:12px 0 0;font-weight:500;flex-wrap:wrap}
+.ticket .progress{margin:6px 0 12px}
+#order .step:focus-within{outline:2px solid var(--blue)}
+#order .step input:focus-visible{outline:none}
+.ticket .checklist label:has(input:checked) .food{opacity:.55}
+#output:not(:empty){padding:12px 18px 12px 32px;background:#f3f1e7;border-radius:10px}
+#output li{padding:3px 0}
+}
+
+@media screen{
+.choice small{display:block;color:#585749;font-size:14px;font-weight:400;margin-top:3px}
+.choice:has(:checked) small{color:#243989}
+#done{display:block;width:100%;height:7px;accent-color:var(--blue);margin-top:16px;border:0;border-radius:8px;overflow:hidden}
+#done::-webkit-progress-bar{background:#e8e5d9}
+#done::-webkit-progress-value{background:var(--blue)}
+#done:indeterminate{visibility:hidden}
+@media(max-width:790px){.menu{max-height:206px}}
+}
+@media print{ #done{display:none}}
+

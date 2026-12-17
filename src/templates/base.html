@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23123d34'/%3E%3Cpath d='M4 20a12 12 0 0 1 24 0Z M4 22h24v2H4Z' fill='%23f6f5ef'/%3E%3Ccircle cx='16' cy='7' r='2' fill='%23f6f5ef'/%3E%3C/svg%3E">
+<title>Спецификации блюд · Цех</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#193e35;font:16px/1.5 "Segoe UI",sans-serif}
+header{background:#2043dd;color:white}
+main,nav{max-width:1080px;margin:auto;padding:20px 5%}
+nav,form,section>div{display:flex;align-items:center;justify-content:space-between;gap:16px}
+nav{justify-content:flex-start;gap:12px;flex-wrap:wrap}
+nav a{text-decoration:none;border-radius:8px;padding:8px 14px}
+nav a:hover,nav a[aria-current]{background:#315c51}
+nav strong{margin-right:auto;font-size:24px;letter-spacing:3px}
+a{color:inherit}
+h1{font: bold clamp(32px,5vw,50px) Georgia;margin:20px 0}
+form,section{background:white;border:1px solid #dcded5;border-radius:18px;padding:24px;margin-bottom:24px}
+form{align-items:end;flex-wrap:wrap}
+label{flex:1;min-width:135px;font-weight:600}
+label:first-child{flex:3;min-width:min(100%,240px)}
+input,select,button{padding:12px;border-radius:9px;font:inherit;color:inherit;background:white;border:1px solid #96a9a0;height:50px}
+input,select{width:100%;margin-top:7px}
+button{background:#b7401c;border:none;color:white;padding-inline:24px;cursor:pointer;font-weight:bold}
+button:hover{background:#932d10}
+:focus-visible{outline:3px solid #2478ba;outline-offset:3px}
+h2{margin:0;font-size:23px}
+small{color:#51645c}
+summary{cursor:pointer;font-weight:650;padding:18px 0}
+details{margin-top:16px;border-top:1px solid #ddd}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #e8ebe6;overflow-wrap:anywhere}
+th{background:#e8f1e9;font-size:14px}
+td:last-child,th:last-child{text-align:right}
+.child{color:#53675d;font-size:15px}
+[role=alert]{color:#972d0c}
+@media(max-width:600px){nav{gap:4px}nav a{font-size:14px;padding:8px}nav strong{font-size:18px}form,section{padding:14px}button{width:100%}th,td{padding:7px}section>div{display:block}}
+@media print{form,nav,a{display:none}section{border:none;padding:0}tr{break-inside:avoid}}
+{% block style %}{% endblock %}{% include 'studio.css' %}{% include 'kitchen.css' %}</style>
+<header id="top"><nav><strong><i>ЦЕХ</i><em>✳</em></strong> <a href="/" {% if request.url.path in ("/", "/order") %}aria-current="{{ 'page' if request.url.path == '/' else 'location' }}"{% endif %}>Для кухни</a><a href="/recipes" {% if request.url.path == "/recipes" %}aria-current="page"{% endif %}>Рецепты</a><span class="stamp">ПИЦЦЕРИЯ</span></nav></header>
+<main>
+{% block content %}{% endblock %}</main>
+<footer><span>ЦЕХ &nbsp; / &nbsp; Расчёт продуктов</span><a href="#top">Наверх ↑</a></footer>
+<div id="notice" role="status" aria-live="polite"></div>
+<script>
+const notice = document.getElementById("notice");
+function notifySaved(message) {
+    notice.textContent=message;
+    setTimeout(()=>notice.textContent="",4500);
+}
+function rememberSave(message) {
+    try {
+        sessionStorage.setItem("kitchen:saved", message);
+    } catch {
+        // The server already committed the change. Continue to the updated page.
+        window.alert(message);
+    }
+}
+try {
+    const saved = sessionStorage.getItem("kitchen:saved");
+    if (saved) {
+        sessionStorage.removeItem("kitchen:saved");
+        notifySaved(saved);
+    }
+} catch { /* Storage is optional for validation and navigation. */ }
+document.addEventListener("invalid",event=>event.target.setAttribute("aria-invalid","true"),true);
+document.addEventListener("input",event=>event.target.removeAttribute("aria-invalid"));
+</script></html>

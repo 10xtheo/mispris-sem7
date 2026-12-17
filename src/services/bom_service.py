@@ -337,7 +337,8 @@ class BomService:
         }
         if eff["owner_item_id"] == parent.id:
             own = self.boms.get_by_id(eff["bom_id"])
-            assert own is not None
+            if own is None:
+                raise ConflictError("Позиция спецификации изменилась. Обновите состав и повторите правку.")
             self.boms.close(own, at)
         row = self._insert_row(parent, component, values, at)
         self._register_change(parent.id, "change_quantity", eff["bom_id"], row.id, data.reason, at)  # type: ignore[arg-type]

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="intro"><h1>Сколько продуктов нужно?</h1>
+<p>Выберите пиццу и количество. Список для кухни пересчитается автоматически.</p></div>
+<div class="workspace">
+<aside>
+<div class="poster"><h2>Ваш заказ</h2>{% include 'slice.svg' %}</div>
+<form id="order" action="/">
+<fieldset class="choices"><legend>Какую пиццу готовим?</legend>
+<div class="menu">
+{% for v in variants %}
+<label class="choice" title="{{v.number}}"><input type="radio" name="item" value="{{v.id}}" {% if v==selected %}checked{% endif %} required>
+<span>{{v.name}}<small>{{labels[v.id]}}</small></span></label>
+{% endfor %}
+</div></fieldset>
+<div><label for="portions">Сколько штук?</label>
+<div class="step"><button type="button" aria-label="На одну меньше">−</button><input id="portions" name="qty" type="number" value="{{qty}}" min="1" max="99999" required><button type="button" aria-label="На одну больше">+</button></div>
+<div class="presets">{% for n in [1,3,5,10] %}<button type="button" data-count="{{n}}">{{n}} шт.</button>{% endfor %}</div></div>
+<p id="status" role="status"></p>
+<button class="submit">К списку продуктов <span>↓</span></button>
+<a class="custom order-link" href="/order">Заказ из нескольких видов пиццы →</a>
+<a class="custom" href="/recipes#new">+ Создать свою пиццу</a>
+</form>
+</aside>
+{% macro rows(lines, tree=false) %}
+<table><thead><tr><th>Что подготовить</th><th>Всего на заказ</th></tr></thead><tbody>
+{% for line in lines %}
+<tr><td>{% if not tree %}<label><input type="checkbox" data-product="{{line.component_item_id}}" data-total="{{line.total_quantity}}">{% include "ingredient.svg" %}<span>{{line.component_name}}</span></label>
+{% elif line.lvl > 1 %}<span class="child" style="padding-left:{{[line.lvl-1,4]|min}}em">↳ {{line.component_name}}</span>{% else %}<b>{{line.component_name}}</b>{% endif %}</td>
+<td>{{line.total_quantity|amount(line.base_unit_symbol)}}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endmacro %}
+<div id="result" tabindex="-1">
+{% if error %}<p role="alert">{{error}}</p><a href="/recipes">Проверить рецепт</a>
+{% elif result.nodes %}
+<section class="ticket">
+<div class="serial"><small>СПИСОК ДЛЯ КУХНИ</small><button type="button" id="print">Печать</button></div>
+<h2>{{selected.name}} · {{qty}} шт.</h2>
+<p class="per">На одну пиццу · {% for p in details if p.code!='diameter' %}{{p.value}} {{p.unit or ''}}{% if p.code=='cheese_g' %} сыра{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+<div class="modes" role="group" aria-label="Как готовим"><button data-mode="ready" aria-pressed="true">Собрать пиццу</button><button data-mode="raw" aria-pressed="false">С нуля</button></div>
+<div id="ready" class="checklist"><p>Если тесто и соус уже готовы, возьмите всё по этому списку.</p>
+{{rows(result.nodes|selectattr('lvl','equalto',1))}}</div>
+<div id="raw" class="checklist" hidden><p>Здесь тесто и соус разобраны на ингредиенты. Одинаковые продукты уже сложены.</p>
+{{rows(result.norms)}}</div>
+<label class="precision"><input type="checkbox">Точные значения <span>· ≈ округлено</span></label>
+<progress id="done" aria-label="Подготовлено продуктов" value="0" max="1"></progress><div class="progress"><span aria-live="polite"></span><button type="button" id="clear">Снять отметки</button></div>
+<details><summary>Показать состав по этапам</summary>
+<p>Под каждым полуфабрикатом показан его состав. Эти продукты уже учтены в списке «С нуля».</p>
+{{rows(result.nodes,true)}}</details>
+<a class="custom" href="/recipes?variant={{selected.id}}">Посмотреть рецепт →</a>
+<small class="print-only">{{selected.number}} · {{result.at.strftime('%d.%m.%Y')}}</small>
+</section>
+{% else %}<p>В этом рецепте пока нет продуктов.</p>{% endif %}
+</div></div>
+<script>{% include 'order.js' %}</script>
+{% endblock %}
+
+

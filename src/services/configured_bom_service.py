@@ -9,11 +9,23 @@ from src.models.items import Item
 from src.models.parameters import Parameter
 from src.models.rule_structure import RuleOperator
 from src.repository.bom_repository import ItemCatalogRepository
+from src.services.pizza import check_pizza
 from src.services.bom_service import utcnow
 from src.services.configuration_service import ConfigurationService
 
 
 class ConfiguredBomService(ConfigurationService):
+    def validate_saved_variants(self, item_id):
+        """До фиксации правки проверяем затронутые рецептуры в той же транзакции."""
+        if self.require(Item, item_id).number != "PZ-CONF":
+            return
+        for variant in self.repo.rows(ItemConfiguration, template_id=item_id):
+            try:
+                self.build(variant.item_id)
+            except BusinessRuleError as exc:
+                name = self.require(Item, variant.item_id).name
+                raise ConflictError(f"Изменение отменено. {name}. {exc.detail}") from exc
+
     def functions(self):
         return [self.function(row.function_id) for row in self.repo.rows(BomFunction)]
 
@@ -54,10 +66,10 @@ class ConfiguredBomService(ConfigurationService):
         return self.repo.rows(RuleOperator, code=predicate.operator)[0].id
 
     def write_function(self, data, function_id=None):
-        self.repo.lock()
-        operators = [[self.validate_predicate(p) for p in group] for group in data.conjunctions]
         if sum(map(len, data.conjunctions)) > 1000:
             raise BusinessRuleError("Слишком много предикатов")
+        self.repo.lock()
+        operators = [[self.validate_predicate(p) for p in group] for group in data.conjunctions]
         if function_id is None:
             header = self.repo.save(ConfigurationFunction(code=data.code, name=data.name))
             function_id = header.id
@@ -77,6 +89,10 @@ class ConfiguredBomService(ConfigurationService):
                 self.repo.save(BomPredicate(function_id=function_id, conjunction_number=n, number=m,
                                            operator_id=operators[n-1][m-1],
                                            **predicate.model_dump(exclude={"operator"})))
+        parents = {r.parent_item_id for r in self.repo.rows(
+            ItemBom, configuration_function_id=function_id, valid_to=None)}
+        for parent_id in parents:
+            self.validate_saved_variants(parent_id)
         return self.function(function_id)
 
     def delete_function(self, function_id):
@@ -110,6 +126,7 @@ class ConfiguredBomService(ConfigurationService):
         row = self.require(ItemBom, result.bom_id)
         row.configuration_function_id = data.function_id
         self.repo.save(row)
+        self.validate_saved_variants(item_id)
         return {"bom_id": row.id, "function_id": row.configuration_function_id}
 
     def write_position(self, item_id, data, bom_service, bom_id=None):
@@ -138,6 +155,7 @@ class ConfiguredBomService(ConfigurationService):
         bom_service._check_no_cycle(parent, component, at)
         bom_service._register_change(item_id, "change_quantity" if old else "add_component",
                                      old.id if old else None, row.id, data.reason, at)
+        self.validate_saved_variants(item_id)
         return row
 
     def delete_position(self, item_id, bom_id, bom_service):
@@ -149,6 +167,8 @@ class ConfiguredBomService(ConfigurationService):
         bom_service.boms.close(row, at)
         bom_service._register_change(item_id, "remove_component", row.id, None,
                                      "Удалена позиция конфигурируемой спецификации", at)
+
+        self.validate_saved_variants(item_id)
 
     def prepare_values(self, item_id, supplied=None):
         item = self.require(Item, item_id)
@@ -176,6 +196,11 @@ class ConfiguredBomService(ConfigurationService):
         at = at or utcnow()
         if at.tzinfo is None:
             raise BusinessRuleError("Укажите часовой пояс даты спецификации")
+        pizza_parameters = None
+        if self.require(Item, source).number == "PZ-CONF":
+            pizza_parameters = {self.require(Parameter, key).code: val for key, val in parameters.items()}
+            if not {"diameter", "cheese_g", "topping"} <= pizza_parameters.keys():
+                raise BusinessRuleError("Для расчёта пиццы нужны диаметр, масса сыра и добавка.")
         raw = self.repo.tree(item_id, parameters, at)
         catalog = ItemCatalogRepository(self.repo.session)
         info = catalog.item_info(r["component_item_id"] for r in raw)
@@ -185,5 +210,8 @@ class ConfiguredBomService(ConfigurationService):
         norms = [{**r, **{k: info[r["component_item_id"]][k] for k in (
             "component_name", "component_number", "base_unit_symbol")}}
                  for r in self.repo.norms(item_id, parameters, at, quantity)]
+        if pizza_parameters is not None:
+            topping = self.require(EnumValue, pizza_parameters["topping"])
+            check_pizza(nodes, pizza_parameters, topping.code)
         return {"item_id": item_id, "source_item_id": source, "at": at,
                 "quantity": quantity, "nodes": nodes, "norms": norms}
